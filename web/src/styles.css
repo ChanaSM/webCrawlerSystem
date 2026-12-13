@@ -55,6 +55,9 @@ button.primary { padding: 0.7rem; font-weight: 600; color: #fff; background: var
 .pill { margin-left: 0.4rem; color: var(--accent); background: var(--accent-soft); }
 
 /* Job details */
+.job-id { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-bottom: 1rem; }
+.job-id button { padding: 0.15rem 0.6rem; font-size: 0.8rem; }
+.job-id small { flex-basis: 100%; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0 0 1rem; }
 dt { color: var(--muted); }
 dd { margin: 0; overflow-wrap: anywhere; }

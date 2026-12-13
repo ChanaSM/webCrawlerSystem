@@ -45,7 +45,7 @@ function Job({ jobId }: { jobId: string }) {
   return (
     <>
       <h1>Job Details</h1>
-      <p className="muted">Job ID: {jobId}</p>
+      <JobIdLabel jobId={jobId} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -55,6 +55,38 @@ function Job({ jobId }: { jobId: string }) {
       {job && <Summary job={job} />}
       {job?.status === 'Completed' && <JobTreeSection jobId={jobId} />}
     </>
+  );
+}
+
+// Display only: the short form is a label, the API and routes keep the full GUID.
+function JobIdLabel({ jobId }: { jobId: string }) {
+  const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(''), 2000);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(jobId);
+      setFeedback('Copied');
+    } catch {
+      // The clipboard can be blocked, or missing on plain http outside localhost.
+      setFeedback('Copy failed, select the ID below');
+    }
+  }
+
+  return (
+    <div className="job-id">
+      <strong title={jobId}>Job #{jobId.slice(0, 8)}</strong>
+      <button type="button" onClick={copy}>
+        Copy full ID
+      </button>
+      <span role="status">{feedback}</span>
+      <small className="muted">{jobId}</small>
+    </div>
   );
 }
 
