@@ -9,6 +9,9 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../fixtures/*.html" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Crawl.Api/Crawl.Api.csproj" />
     <ProjectReference Include="../../src/Crawl.Worker/Crawl.Worker.csproj" />
   </ItemGroup>
