@@ -80,6 +80,19 @@ services:
     healthcheck: *dotnet-healthcheck
     restart: on-failure
 
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+
 volumes:
   db-data:
   rabbitmq-data:
