@@ -1,0 +1,9 @@
+# For the .NET images (context "."). The web image has its own web/.dockerignore.
+**/bin/
+**/obj/
+.git/
+.exam/
+.progress/
+.decisions/
+tests/
+web/

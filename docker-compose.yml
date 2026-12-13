@@ -1,0 +1,85 @@
+# Local setup: docker compose up --build, then open http://localhost:3000
+# The passwords are for local use only; ports are published on this machine only.
+
+x-dotnet-environment: &dotnet-environment
+  ConnectionStrings__Crawl: Host=db;Port=5432;Database=crawl;Username=crawl;Password=crawl
+  ConnectionStrings__RabbitMq: amqp://crawl:crawl@rabbitmq:5672/
+
+# The aspnet image has no curl or wget, so bash opens the socket and reads the status line.
+x-dotnet-healthcheck: &dotnet-healthcheck
+  test:
+    - CMD
+    - bash
+    - -c
+    - |
+      exec 3<>/dev/tcp/127.0.0.1/8080 &&
+      printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+      head -n 1 <&3 | grep -q ' 200 '
+  interval: 5s
+  timeout: 10s
+  retries: 12
+  start_period: 10s
+
+x-dotnet-depends-on: &dotnet-depends-on
+  db:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: crawl
+      POSTGRES_USER: crawl
+      POSTGRES_PASSWORD: crawl
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server used during first-time setup listens on a socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "crawl", "-d", "crawl"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    # The data directory is named after the host, so it must not change between runs.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: crawl
+      RABBITMQ_DEFAULT_PASS: crawl
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      target: api
+    environment: *dotnet-environment
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: *dotnet-depends-on
+    healthcheck: *dotnet-healthcheck
+    restart: on-failure
+
+  worker:
+    build:
+      context: .
+      target: worker
+    environment: *dotnet-environment
+    depends_on: *dotnet-depends-on
+    healthcheck: *dotnet-healthcheck
+    restart: on-failure
+
+volumes:
+  db-data:
+  rabbitmq-data:
