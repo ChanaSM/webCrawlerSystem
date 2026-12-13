@@ -36,6 +36,7 @@ CI (`.github/workflows/ci.yml`) runs all tests, with PostgreSQL, and builds the 
 request.
 
 ## Architecture
+<img width="404" height="668" alt="image" src="https://github.com/user-attachments/assets/c7cbde4e-76cf-47e0-9b03-f764ecee7266" />
 
 ```
 React UI --> Crawl API --> PostgreSQL <-- Crawl Worker --> website
