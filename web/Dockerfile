@@ -1,8 +1,7 @@
 FROM node:20-alpine AS build
 WORKDIR /app
-COPY package.json ./
-# No lockfile yet; after the first "npm install", commit package-lock.json and switch to "npm ci".
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
 RUN npm run build
 

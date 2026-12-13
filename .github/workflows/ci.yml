@@ -1,0 +1,38 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: crawl
+          POSTGRES_USER: crawl
+          POSTGRES_PASSWORD: crawl
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U crawl -d crawl"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CRAWL_TEST_DB: Host=localhost;Port=5432;Database=crawl;Username=crawl;Password=crawl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test Crawler.sln
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
